@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnitchMail</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a1a;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: #2c3e50;
+      color: #fff;
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      height: 56px;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+    .navbar h1 { font-size: 1.2rem; font-weight: 600; flex: 1; }
+    .navbar .badge {
+      background: #e74c3c;
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      min-width: 22px;
+      text-align: center;
+    }
+    .navbar input[type="text"] {
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      width: 200px;
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .btn-danger { background: #e74c3c; color: #fff; }
+    .btn-danger:hover { background: #c0392b; }
+    .btn-primary { background: #3498db; color: #fff; }
+    .btn-primary:hover { background: #2980b9; }
+
+    /* ── Main layout ── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── Message list ── */
+    .list-pane {
+      width: 360px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #ddd;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .list-pane .list-header {
+      padding: 0.6rem 1rem;
+      font-size: 0.78rem;
+      color: #888;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+    }
+    .message-list {
+      overflow-y: auto;
+      flex: 1;
+    }
+    .message-item {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .message-item:hover { background: #f5f8ff; }
+    .message-item.active { background: #eaf2ff; border-left: 3px solid #3498db; }
+    .message-item .from {
+      font-weight: 600;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .message-item .subject {
+      font-size: 0.83rem;
+      color: #444;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .message-item .meta {
+      font-size: 0.72rem;
+      color: #aaa;
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .empty-state {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bbb;
+      font-size: 0.9rem;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .empty-state svg { opacity: 0.3; }
+
+    /* ── Detail pane ── */
+    .detail-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .detail-placeholder {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ccc;
+      font-size: 1rem;
+    }
+    .detail-content { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    .detail-header {
+      padding: 1rem 1.5rem;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      flex-shrink: 0;
+    }
+    .detail-header h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .detail-header .field {
+      font-size: 0.83rem;
+      color: #555;
+      margin-bottom: 3px;
+    }
+    .detail-header .field strong { color: #1a1a1a; }
+
+    .detail-tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid #ddd;
+      padding: 0 1.5rem;
+      flex-shrink: 0;
+    }
+    .tab {
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      border-bottom: 2px solid transparent;
+      color: #666;
+    }
+    .tab.active { border-bottom-color: #3498db; color: #3498db; font-weight: 600; }
+    .tab:hover:not(.active) { color: #333; }
+
+    .detail-body {
+      flex: 1;
+      overflow: auto;
+      padding: 1.5rem;
+    }
+    .detail-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+    }
+    .detail-body pre {
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: "Fira Code", "Courier New", monospace;
+      font-size: 0.8rem;
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 4px;
+      border: 1px solid #e0e0e0;
+    }
+
+    /* ── Pagination ── */
+    .pagination {
+      display: flex;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border-top: 1px solid #eee;
+      background: #fafafa;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .page-btn {
+      padding: 3px 9px;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .page-btn.active { background: #3498db; color: #fff; border-color: #3498db; }
+    .page-btn:hover:not(.active) { background: #f0f0f0; }
+
+    /* ── Search kind pills ── */
+    .search-row { display: flex; gap: 0.5rem; align-items: center; }
+    .kind-select { border: none; background: transparent; font-size: 0.85rem; color: #fff; cursor: pointer; }
+    .kind-select option { color: #1a1a1a; }
+
+    /* delete button in list */
+    .msg-delete {
+      float: right;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #ccc;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .msg-delete:hover { color: #e74c3c; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <h1>&#9993; SnitchMail</h1>
+    <span class="badge" id="total-badge">0</span>
+    <div class="search-row">
+      <select class="kind-select" id="search-kind">
+        <option value="containing">Body</option>
+        <option value="from">From</option>
+        <option value="to">To</option>
+      </select>
+      <input type="text" id="search-input" placeholder="Search..." />
+      <button class="btn btn-primary" onclick="doSearch()">Search</button>
+      <button class="btn btn-primary" onclick="clearSearch()">All</button>
+    </div>
+    <button class="btn btn-danger" onclick="deleteAll()">Delete all</button>
+  </nav>
+
+  <div class="main">
+    <!-- Left: message list -->
+    <div class="list-pane">
+      <div class="list-header">
+        <span id="count-label">No messages</span>
+        <span id="page-label"></span>
+      </div>
+      <div class="message-list" id="message-list"></div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Right: message detail -->
+    <div class="detail-pane" id="detail-pane">
+      <div class="detail-placeholder">Select a message to preview it</div>
+    </div>
+  </div>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>
