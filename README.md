@@ -1,4 +1,4 @@
-# SnitchMail
+# MailSnitch
 
 A lightweight email testing tool written in Python.
 
@@ -33,7 +33,7 @@ Configure your application to send mail to `localhost:1025` (no auth, no TLS req
 | `--http-host` | `0.0.0.0` | HTTP listen host |
 | `--http-port` | `8025` | HTTP listen port |
 | `--storage` | `memory` | Storage backend: `memory` or `sqlite` |
-| `--storage-path` | `snitchmail.db` | Path to the SQLite file (only with `--storage=sqlite`) |
+| `--storage-path` | `mailsnitch.db` | Path to the SQLite file (only with `--storage=sqlite`) |
 
 ```bash
 # Custom ports with persistent SQLite storage
@@ -67,15 +67,15 @@ All endpoints follow the v2 API format.
 Build and run locally:
 
 ```bash
-docker build -t snitchmail .
+docker build -t mailsnitch .
 
 # Run with a local volume for SQLite persistence
 docker run -d \
   -p 1025:1025 \
   -p 8025:8025 \
-  -v snitchmail-data:/data \
-  --name snitchmail \
-  snitchmail
+  -v mailsnitch-data:/data \
+  --name mailsnitch \
+  mailsnitch
 ```
 
 Open <http://localhost:8025> and point your app at `localhost:1025`.
@@ -88,11 +88,11 @@ Uses **Azure Container Registry (ACR)** to store the image and **Azure Container
 
 ```bash
 # Variables — change these to your own values
-RG=snitchmail-rg
-ACR=snitchmailacr
-ACI=snitchmail
+RG=mailsnitch-rg
+ACR=mailsnitchacr
+ACI=mailsnitch
 LOCATION=eastus
-SHARE=snitchmail-data
+SHARE=mailsnitch-data
 
 # Resource group
 az group create --name $RG --location $LOCATION
@@ -108,7 +108,7 @@ az storage share create --name $SHARE --account-name ${ACR}sa
 ### 2. Build and push the image
 
 ```bash
-az acr build --registry $ACR --image snitchmail:latest .
+az acr build --registry $ACR --image mailsnitch:latest .
 ```
 
 ### 3. Deploy the container
@@ -126,7 +126,7 @@ SA_KEY=$(az storage account keys list --account-name ${ACR}sa --resource-group $
 az container create \
   --resource-group $RG \
   --name $ACI \
-  --image ${ACR_SERVER}/snitchmail:latest \
+  --image ${ACR_SERVER}/mailsnitch:latest \
   --registry-login-server $ACR_SERVER \
   --registry-username $ACR_USER \
   --registry-password $ACR_PASS \
@@ -150,7 +150,7 @@ Open `http://<IP>:8025` for the web UI and point your app at `<IP>:1025` for SMT
 ### Redeploy after changes
 
 ```bash
-az acr build --registry $ACR --image snitchmail:latest .
+az acr build --registry $ACR --image mailsnitch:latest .
 az container delete --resource-group $RG --name $ACI --yes
 # Re-run the az container create command above
 ```

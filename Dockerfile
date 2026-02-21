@@ -14,4 +14,4 @@ CMD ["python", "main.py", \
      "--smtp-host", "0.0.0.0", \
      "--http-host", "0.0.0.0", \
      "--storage", "sqlite", \
-     "--storage-path", "/data/snitchmail.db"]
+     "--storage-path", "/data/mailsnitch.db"]

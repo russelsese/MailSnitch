@@ -227,7 +227,7 @@ class SQLiteStorage:
         )
     """
 
-    def __init__(self, path: str = "snitchmail.db") -> None:
+    def __init__(self, path: str = "mailsnitch.db") -> None:
         self._lock = threading.RLock()
         self._conn = sqlite3.connect(path, check_same_thread=False)
         self._conn.execute(self._SCHEMA)

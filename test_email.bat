@@ -3,13 +3,13 @@ setlocal
 
 set SMTP=smtp://localhost:1025
 set HTTP=http://localhost:8025
-set TMPFILE=%TEMP%\snitchmail_test.eml
+set TMPFILE=%TEMP%\mailsnitch_test.eml
 
 :: Write the test email to a temp file
 (
   echo From: sender@example.com
   echo To: recipient@example.com
-  echo Subject: Hello from SnitchMail
+  echo Subject: Hello from MailSnitch
   echo.
   echo This is a test email sent from test_email.bat.
 ) > "%TMPFILE%"
@@ -22,7 +22,7 @@ curl --silent --show-error ^
   %SMTP%
 
 if %ERRORLEVEL% neq 0 (
-  echo [FAIL] curl returned error %ERRORLEVEL%. Is SnitchMail running?
+  echo [FAIL] curl returned error %ERRORLEVEL%. Is MailSnitch running?
   del "%TMPFILE%"
   exit /b %ERRORLEVEL%
 )

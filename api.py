@@ -1,4 +1,4 @@
-"""FastAPI REST API and static web UI for SnitchMail."""
+"""FastAPI REST API and static web UI for MailSnitch."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ _WEB_DIR = Path(__file__).parent / "web"
 
 
 def create_app(store: Storage) -> FastAPI:
-    app = FastAPI(title="SnitchMail", docs_url=None, redoc_url=None)
+    app = FastAPI(title="MailSnitch", docs_url=None, redoc_url=None)
 
     app.add_middleware(
         CORSMiddleware,

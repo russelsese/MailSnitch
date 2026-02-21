@@ -1,4 +1,4 @@
-"""SnitchMail entry point.
+"""MailSnitch entry point.
 
 Usage:
     python main.py [options]
@@ -9,7 +9,7 @@ Options:
     --http-host     HTTP listen host  (default: 0.0.0.0)
     --http-port     HTTP listen port  (default: 8025)
     --storage       Storage backend: memory (default) or sqlite
-    --storage-path  Path to SQLite database file (default: snitchmail.db)
+    --storage-path  Path to SQLite database file (default: mailsnitch.db)
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ logging.basicConfig(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="SnitchMail — email testing tool")
+    parser = argparse.ArgumentParser(description="MailSnitch — email testing tool")
     parser.add_argument("--smtp-host", default="0.0.0.0", help="SMTP listen host")
     parser.add_argument("--smtp-port", type=int, default=1025, help="SMTP listen port")
     parser.add_argument("--http-host", default="0.0.0.0", help="HTTP listen host")
@@ -45,7 +45,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--storage-path",
-        default="snitchmail.db",
+        default="mailsnitch.db",
         help="Path to the SQLite database file (only used with --storage=sqlite)",
     )
     args = parser.parse_args()

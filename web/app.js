@@ -1,4 +1,4 @@
-/* SnitchMail – frontend application */
+/* MailSnitch – frontend application */
 
 const PAGE_SIZE = 25;
 
