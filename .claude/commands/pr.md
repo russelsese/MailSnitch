@@ -18,3 +18,6 @@ Steps:
 ```
 
 6. Print the PR URL when done.
+7. Merge the PR with `gh pr merge --merge --delete-branch` to merge it and delete the remote branch.
+8. Switch back to main, pull the latest changes, and delete the local branch:
+   `git checkout main && git pull && git branch -d <branch-name>`
